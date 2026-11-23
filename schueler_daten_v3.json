@@ -1,0 +1,250 @@
+[
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Alina",
+        "Klasse":"8c",
+        "Gruppe":"The Russians",
+        "Geschlecht":"w",
+        "Anzahl dran":1
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Rafi",
+        "Klasse":"8c",
+        "Gruppe":"The Russians",
+        "Geschlecht":"m",
+        "Anzahl dran":0
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Flora",
+        "Klasse":"8c",
+        "Gruppe":"The Russians",
+        "Geschlecht":"w",
+        "Anzahl dran":0
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Erik",
+        "Klasse":"8c",
+        "Gruppe":"The Russians",
+        "Geschlecht":"m",
+        "Anzahl dran":1
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Ilia",
+        "Klasse":"8c",
+        "Gruppe":"The Russians",
+        "Geschlecht":"m",
+        "Anzahl dran":0
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Jonah",
+        "Klasse":"8c",
+        "Gruppe":"The Russians",
+        "Geschlecht":"m",
+        "Anzahl dran":1
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Nico",
+        "Klasse":"8c",
+        "Gruppe":"The Russians",
+        "Geschlecht":"m",
+        "Anzahl dran":0
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Mia",
+        "Klasse":"8c",
+        "Gruppe":"The Russians",
+        "Geschlecht":"w",
+        "Anzahl dran":1
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Lukas",
+        "Klasse":"8c",
+        "Gruppe":"Champions",
+        "Geschlecht":"m",
+        "Anzahl dran":0
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Levin",
+        "Klasse":"8c",
+        "Gruppe":"Champions",
+        "Geschlecht":"m",
+        "Anzahl dran":1
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Joni",
+        "Klasse":"8c",
+        "Gruppe":"Champions",
+        "Geschlecht":"m",
+        "Anzahl dran":0
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Noemi",
+        "Klasse":"8c",
+        "Gruppe":"Champions",
+        "Geschlecht":"w",
+        "Anzahl dran":1
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Merle",
+        "Klasse":"8c",
+        "Gruppe":"Champions",
+        "Geschlecht":"w",
+        "Anzahl dran":1
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Timo",
+        "Klasse":"8c",
+        "Gruppe":"Champions",
+        "Geschlecht":"m",
+        "Anzahl dran":1
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Darren",
+        "Klasse":"8c",
+        "Gruppe":"Champions",
+        "Geschlecht":"m",
+        "Anzahl dran":0
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Kilian",
+        "Klasse":"8c",
+        "Gruppe":"Champions",
+        "Geschlecht":"m",
+        "Anzahl dran":0
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Marie",
+        "Klasse":"8c",
+        "Gruppe":"Champions",
+        "Geschlecht":"w",
+        "Anzahl dran":0
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Maxi",
+        "Klasse":"8c",
+        "Gruppe":"Forklift",
+        "Geschlecht":"m",
+        "Anzahl dran":1
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Sofia",
+        "Klasse":"8c",
+        "Gruppe":"Forklift",
+        "Geschlecht":"w",
+        "Anzahl dran":1
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Noah",
+        "Klasse":"8c",
+        "Gruppe":"Forklift",
+        "Geschlecht":"m",
+        "Anzahl dran":0
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Estelle",
+        "Klasse":"8c",
+        "Gruppe":"Forklift",
+        "Geschlecht":"w",
+        "Anzahl dran":1
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Alicia",
+        "Klasse":"8c",
+        "Gruppe":"Forklift",
+        "Geschlecht":"w",
+        "Anzahl dran":1
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Marlon",
+        "Klasse":"8c",
+        "Gruppe":"Forklift",
+        "Geschlecht":"m",
+        "Anzahl dran":0
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Selina",
+        "Klasse":"8c",
+        "Gruppe":"Forklift",
+        "Geschlecht":"w",
+        "Anzahl dran":0
+    },
+    {
+        "Nutzer":"depnerbe",
+        "Name":"Cem",
+        "Klasse":"8c",
+        "Gruppe":"Forklift",
+        "Geschlecht":"m",
+        "Anzahl dran":1
+    },
+    {
+        "Nutzer":"test",
+        "Name":"Anna",
+        "Klasse":"8b",
+        "Gruppe":"Gruppe 1",
+        "Geschlecht":"w",
+        "Anzahl dran":0
+    },
+    {
+        "Nutzer":"test",
+        "Name":"Lisa",
+        "Klasse":"8b",
+        "Gruppe":"Gruppe 2",
+        "Geschlecht":"w",
+        "Anzahl dran":1
+    },
+    {
+        "Nutzer":"test",
+        "Name":"Lukas",
+        "Klasse":"8b",
+        "Gruppe":"Gruppe 3",
+        "Geschlecht":"m",
+        "Anzahl dran":0
+    },
+    {
+        "Nutzer":"test",
+        "Name":"Leon",
+        "Klasse":"8b",
+        "Gruppe":"Gruppe 1",
+        "Geschlecht":"m",
+        "Anzahl dran":1
+    },
+    {
+        "Nutzer":"test",
+        "Name":"Yvonne",
+        "Klasse":"8b",
+        "Gruppe":"Gruppe 2",
+        "Geschlecht":"w",
+        "Anzahl dran":0
+    },
+    {
+        "Nutzer":"test",
+        "Name":"Mark",
+        "Klasse":"8b",
+        "Gruppe":"Gruppe 3",
+        "Geschlecht":"m",
+        "Anzahl dran":1
+    }
+]
