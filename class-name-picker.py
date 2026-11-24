@@ -3,11 +3,57 @@ import hmac
 import json
 import os
 import random
+import shutil
+import tempfile
 import pandas as pd
 import streamlit as st
 
-DATA_FILE = "schueler_daten_v3.json"
-USERS_FILE = "benutzer_daten.json"
+APP_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def ermittle_datenordner() -> str:
+  datenordner = os.environ.get("DATA_DIR", "")
+  if not datenordner:
+    try:
+      datenordner = str(st.secrets["data_dir"]).strip()
+    except Exception:
+      datenordner = ""
+  if not datenordner:
+    datenordner = APP_DIR
+  datenordner = os.path.abspath(os.path.expanduser(datenordner))
+  os.makedirs(datenordner, exist_ok=True)
+  return datenordner
+
+
+DATA_DIR = ermittle_datenordner()
+DATA_FILE = os.path.join(DATA_DIR, "schueler_daten_v3.json")
+USERS_FILE = os.path.join(DATA_DIR, "benutzer_daten.json")
+
+for quell_dateiname, ziel_dateipfad in (
+    ("schueler_daten_v3.json", DATA_FILE),
+    ("benutzer_daten.json", USERS_FILE),
+):
+  quell_dateipfad = os.path.join(APP_DIR, quell_dateiname)
+  if not os.path.exists(ziel_dateipfad) and os.path.isfile(quell_dateipfad):
+    shutil.copy2(quell_dateipfad, ziel_dateipfad)
+
+
+def atomar_json_schreiben(dateipfad: str, daten: object) -> None:
+  dateiverzeichnis = os.path.dirname(dateipfad)
+  os.makedirs(dateiverzeichnis, exist_ok=True)
+  with tempfile.NamedTemporaryFile(
+      "w",
+      encoding="utf-8",
+      dir=dateiverzeichnis,
+      prefix=".daten_",
+      suffix=".tmp",
+      delete=False,
+  ) as temp_datei:
+    json.dump(daten, temp_datei, ensure_ascii=False, indent=4)
+    temp_datei.flush()
+    os.fsync(temp_datei.fileno())
+    temp_dateipfad = temp_datei.name
+  os.replace(temp_dateipfad, dateipfad)
 
 
 def hash_passwort(passwort: str, salt: str | None = None) -> str:
@@ -243,27 +289,32 @@ COLUMNS = ["Nutzer", "Name", "Klasse", "Gruppe", "Geschlecht", "Anzahl dran"]
 
 def lade_nutzer() -> dict[str, str]:
   if os.path.exists(USERS_FILE):
-    with open(USERS_FILE, "r", encoding="utf-8") as f:
-      daten = json.load(f)
+    try:
+      with open(USERS_FILE, "r", encoding="utf-8") as f:
+        daten = json.load(f)
       if isinstance(daten, dict) and daten:
         return daten
-  with open(USERS_FILE, "w", encoding="utf-8") as f:
-    json.dump(INITIAL_USERS, f, ensure_ascii=False, indent=4)
+    except (json.JSONDecodeError, OSError):
+      pass
+  atomar_json_schreiben(USERS_FILE, INITIAL_USERS)
   return INITIAL_USERS.copy()
 
 
 def speichere_nutzer(nutzer_dict: dict[str, str]) -> None:
-  with open(USERS_FILE, "w", encoding="utf-8") as f:
-    json.dump(nutzer_dict, f, ensure_ascii=False, indent=4)
+  atomar_json_schreiben(USERS_FILE, nutzer_dict)
 
 
 def lade_daten() -> pd.DataFrame:
   if os.path.exists(DATA_FILE):
-    with open(DATA_FILE, "r", encoding="utf-8") as f:
-      raw = json.load(f)
-    df = pd.DataFrame(raw)
+    try:
+      with open(DATA_FILE, "r", encoding="utf-8") as f:
+        raw = json.load(f)
+      df = pd.DataFrame(raw)
+    except (json.JSONDecodeError, OSError, TypeError):
+      df = pd.DataFrame(INITIAL_DATA)
   else:
     df = pd.DataFrame(INITIAL_DATA)
+    atomar_json_schreiben(DATA_FILE, df[COLUMNS].to_dict(orient="records"))
 
   if df.empty:
     return pd.DataFrame(columns=COLUMNS)
@@ -307,9 +358,7 @@ def speichere_daten(df: pd.DataFrame) -> None:
       .astype(int)
       .clip(lower=0)
   )
-  df_clean[COLUMNS].to_json(
-      DATA_FILE, orient="records", force_ascii=False, indent=4
-  )
+  atomar_json_schreiben(DATA_FILE, df_clean[COLUMNS].to_dict(orient="records"))
 
 
 def ziehe_fair_aus_gruppe(df_all: pd.DataFrame, group_indices: list, count: int) -> list:
