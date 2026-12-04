@@ -357,7 +357,20 @@ with tab_minigames:
         "Anzahl Spieler pro Gruppe", min_value=1, max_value=10, value=1, key="mg_anz"
     )
 
-    if st.button("🎯 Spieler für Mini Game ziehen", type="primary"):
+    letzte_ziehung = st.session_state.get("letzte_ziehung")
+    col_ziehen, col_rueckgaengig = st.columns([2, 1])
+    with col_ziehen:
+      ziehen_geklickt = st.button("🎯 Spieler für Mini Game ziehen", type="primary")
+    with col_rueckgaengig:
+      rueckgaengig_geklickt = st.button(
+          "↩️ Rückgängig",
+          key="undo_last_draw",
+          help="Nimmt die letzte Mini-Game-Ziehung und ihre Zähleränderungen zurück.",
+      )
+      if letzte_ziehung and letzte_ziehung["nutzer"] == aktueller_nutzer:
+        st.caption(f"Letzte Ziehung: {letzte_ziehung['klasse']}")
+
+    if ziehen_geklickt:
       klasse_indices = df_klasse.index.tolist()
       st.session_state.letzte_ziehung = {
           "nutzer": aktueller_nutzer,
@@ -382,10 +395,11 @@ with tab_minigames:
 
       speichere_daten(df_alle)
 
-    letzte_ziehung = st.session_state.get("letzte_ziehung")
-    if letzte_ziehung and letzte_ziehung["nutzer"] == aktueller_nutzer:
-      button_label = f"Letzte Ziehung für {letzte_ziehung['klasse']} rückgängig machen"
-      if st.button(button_label, key="undo_last_draw"):
+    if rueckgaengig_geklickt:
+      letzte_ziehung = st.session_state.get("letzte_ziehung")
+      if not letzte_ziehung or letzte_ziehung["nutzer"] != aktueller_nutzer:
+        st.info("Es gibt noch keine Mini-Game-Ziehung zum Rückgängigmachen.")
+      else:
         undo_mask = (
             (df_alle["Nutzer"] == letzte_ziehung["nutzer"])
             & (df_alle["Klasse"] == letzte_ziehung["klasse"])
