@@ -384,7 +384,7 @@ with tab_minigames:
     )
     bearbeitete_uebersicht = st.data_editor(
         uebersicht,
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
         column_config={
             "Name": st.column_config.TextColumn("Name", disabled=True),
@@ -660,7 +660,7 @@ with tab_verwaltung:
         edited_kl = st.data_editor(
             df_kl[edit_cols],
             num_rows="dynamic",
-            use_container_width=True,
+            width="stretch",
             column_config={
                 "Geschlecht": st.column_config.SelectboxColumn(
                     "Geschlecht", options=["", "m", "w"], required=False
