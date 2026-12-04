@@ -358,6 +358,16 @@ with tab_minigames:
     )
 
     if st.button("🎯 Spieler für Mini Game ziehen", type="primary"):
+      klasse_indices = df_klasse.index.tolist()
+      st.session_state.letzte_ziehung = {
+          "nutzer": aktueller_nutzer,
+          "klasse": wahl_klasse,
+          "schueler": [
+              tuple(df_alle.loc[idx, ["Name", "Gruppe", "Geschlecht"]].tolist())
+              for idx in klasse_indices
+          ],
+          "zaehler": df_alle.loc[klasse_indices, "Anzahl dran"].tolist(),
+      }
       st.subheader("Ausgeloste Spieler:")
       for grp in gruppen_in_klasse:
         grp_indices = df_klasse[df_klasse["Gruppe"] == grp].index.tolist()
@@ -372,7 +382,35 @@ with tab_minigames:
 
       speichere_daten(df_alle)
 
+    letzte_ziehung = st.session_state.get("letzte_ziehung")
+    if letzte_ziehung and letzte_ziehung["nutzer"] == aktueller_nutzer:
+      button_label = f"Letzte Ziehung für {letzte_ziehung['klasse']} rückgängig machen"
+      if st.button(button_label, key="undo_last_draw"):
+        undo_mask = (
+            (df_alle["Nutzer"] == letzte_ziehung["nutzer"])
+            & (df_alle["Klasse"] == letzte_ziehung["klasse"])
+        )
+        undo_indices = df_alle.index[undo_mask].tolist()
+        aktuelle_schueler = [
+            tuple(df_alle.loc[idx, ["Name", "Gruppe", "Geschlecht"]].tolist())
+            for idx in undo_indices
+        ]
+        if aktuelle_schueler == letzte_ziehung["schueler"]:
+          df_alle.loc[undo_indices, "Anzahl dran"] = letzte_ziehung["zaehler"]
+          speichere_daten(df_alle)
+          del st.session_state.letzte_ziehung
+          st.success("Letzte Ziehung rückgängig gemacht.")
+          st.rerun()
+        else:
+          del st.session_state.letzte_ziehung
+          st.warning("Die Schülerliste wurde geändert. Die Ziehung kann nicht mehr rückgängig gemacht werden.")
+
     if st.button("Zähler für diese Klasse auf 0 setzen"):
+      if (
+          st.session_state.get("letzte_ziehung", {}).get("nutzer") == aktueller_nutzer
+          and st.session_state.get("letzte_ziehung", {}).get("klasse") == wahl_klasse
+      ):
+        del st.session_state.letzte_ziehung
       df_alle.loc[df_klasse.index, "Anzahl dran"] = 0
       speichere_daten(df_alle)
       st.success("Zähler zurückgesetzt.")
@@ -403,6 +441,11 @@ with tab_minigames:
           .astype(int)
           .clip(lower=0)
       )
+      if (
+          st.session_state.get("letzte_ziehung", {}).get("nutzer") == aktueller_nutzer
+          and st.session_state.get("letzte_ziehung", {}).get("klasse") == wahl_klasse
+      ):
+        del st.session_state.letzte_ziehung
       df_alle.loc[bearbeitete_uebersicht.index, "Anzahl dran"] = neue_counts
       speichere_daten(df_alle)
       st.success("Zähler aktualisiert.")
