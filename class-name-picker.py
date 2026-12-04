@@ -4,9 +4,10 @@ import json
 import os
 import random
 import shutil
-import tempfile
 import pandas as pd
 import streamlit as st
+from streamlit.errors import StreamlitSecretNotFoundError
+from supabase_json_store import SupabaseJSONStore
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -38,22 +39,23 @@ for quell_dateiname, ziel_dateipfad in (
     shutil.copy2(quell_dateipfad, ziel_dateipfad)
 
 
-def atomar_json_schreiben(dateipfad: str, daten: object) -> None:
-  dateiverzeichnis = os.path.dirname(dateipfad)
-  os.makedirs(dateiverzeichnis, exist_ok=True)
-  with tempfile.NamedTemporaryFile(
-      "w",
-      encoding="utf-8",
-      dir=dateiverzeichnis,
-      prefix=".daten_",
-      suffix=".tmp",
-      delete=False,
-  ) as temp_datei:
-    json.dump(daten, temp_datei, ensure_ascii=False, indent=4)
-    temp_datei.flush()
-    os.fsync(temp_datei.fileno())
-    temp_dateipfad = temp_datei.name
-  os.replace(temp_dateipfad, dateipfad)
+def lese_speicher_einstellung(name: str) -> str:
+  umgebungswert = os.environ.get(name.upper(), "").strip()
+  if umgebungswert:
+    return umgebungswert
+  try:
+    return str(st.secrets[name]).strip()
+  except (KeyError, StreamlitSecretNotFoundError):
+    return ""
+
+
+SUPABASE_URL = lese_speicher_einstellung("supabase_url")
+SUPABASE_SERVICE_ROLE_KEY = lese_speicher_einstellung("supabase_service_role_key")
+if not SUPABASE_URL or not SUPABASE_SERVICE_ROLE_KEY:
+  raise RuntimeError(
+      "supabase_url and supabase_service_role_key must both be configured."
+  )
+SUPABASE_STORE = SupabaseJSONStore(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
 
 
 def hash_passwort(passwort: str, salt: str | None = None) -> str:
@@ -76,247 +78,49 @@ def pruefe_passwort(passwort: str, gespeichert: str) -> bool:
     return False
 
 
-INITIAL_USERS = {"depnerbe": hash_passwort("minigames")}
-
-INITIAL_DATA = [
-    # The Russians
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Alina",
-        "Klasse": "8c",
-        "Gruppe": "The Russians",
-        "Geschlecht": "w",
-        "Anzahl dran": 0,
-    },
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Rafi",
-        "Klasse": "8c",
-        "Gruppe": "The Russians",
-        "Geschlecht": "m",
-        "Anzahl dran": 0,
-    },
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Flora",
-        "Klasse": "8c",
-        "Gruppe": "The Russians",
-        "Geschlecht": "w",
-        "Anzahl dran": 0,
-    },
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Erik",
-        "Klasse": "8c",
-        "Gruppe": "The Russians",
-        "Geschlecht": "m",
-        "Anzahl dran": 0,
-    },
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Ilia",
-        "Klasse": "8c",
-        "Gruppe": "The Russians",
-        "Geschlecht": "m",
-        "Anzahl dran": 0,
-    },
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Jonah",
-        "Klasse": "8c",
-        "Gruppe": "The Russians",
-        "Geschlecht": "m",
-        "Anzahl dran": 0,
-    },
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Nico",
-        "Klasse": "8c",
-        "Gruppe": "The Russians",
-        "Geschlecht": "m",
-        "Anzahl dran": 0,
-    },
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Mia",
-        "Klasse": "8c",
-        "Gruppe": "The Russians",
-        "Geschlecht": "w",
-        "Anzahl dran": 0,
-    },
-    # Champions
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Lukas",
-        "Klasse": "8c",
-        "Gruppe": "Champions",
-        "Geschlecht": "m",
-        "Anzahl dran": 0,
-    },
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Levin",
-        "Klasse": "8c",
-        "Gruppe": "Champions",
-        "Geschlecht": "m",
-        "Anzahl dran": 0,
-    },
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Joni",
-        "Klasse": "8c",
-        "Gruppe": "Champions",
-        "Geschlecht": "m",
-        "Anzahl dran": 0,
-    },
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Noemi",
-        "Klasse": "8c",
-        "Gruppe": "Champions",
-        "Geschlecht": "w",
-        "Anzahl dran": 0,
-    },
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Merle",
-        "Klasse": "8c",
-        "Gruppe": "Champions",
-        "Geschlecht": "w",
-        "Anzahl dran": 0,
-    },
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Timo",
-        "Klasse": "8c",
-        "Gruppe": "Champions",
-        "Geschlecht": "m",
-        "Anzahl dran": 0,
-    },
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Darren",
-        "Klasse": "8c",
-        "Gruppe": "Champions",
-        "Geschlecht": "m",
-        "Anzahl dran": 0,
-    },
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Kilian",
-        "Klasse": "8c",
-        "Gruppe": "Champions",
-        "Geschlecht": "m",
-        "Anzahl dran": 0,
-    },
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Marie",
-        "Klasse": "8c",
-        "Gruppe": "Champions",
-        "Geschlecht": "w",
-        "Anzahl dran": 0,
-    },
-    # Forklift
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Maxi",
-        "Klasse": "8c",
-        "Gruppe": "Forklift",
-        "Geschlecht": "m",
-        "Anzahl dran": 0,
-    },
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Sofia",
-        "Klasse": "8c",
-        "Gruppe": "Forklift",
-        "Geschlecht": "w",
-        "Anzahl dran": 0,
-    },
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Noah",
-        "Klasse": "8c",
-        "Gruppe": "Forklift",
-        "Geschlecht": "m",
-        "Anzahl dran": 0,
-    },
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Estelle",
-        "Klasse": "8c",
-        "Gruppe": "Forklift",
-        "Geschlecht": "w",
-        "Anzahl dran": 0,
-    },
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Alicia",
-        "Klasse": "8c",
-        "Gruppe": "Forklift",
-        "Geschlecht": "w",
-        "Anzahl dran": 0,
-    },
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Marlon",
-        "Klasse": "8c",
-        "Gruppe": "Forklift",
-        "Geschlecht": "m",
-        "Anzahl dran": 0,
-    },
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Selina",
-        "Klasse": "8c",
-        "Gruppe": "Forklift",
-        "Geschlecht": "w",
-        "Anzahl dran": 0,
-    },
-    {
-        "Nutzer": "depnerbe",
-        "Name": "Cem",
-        "Klasse": "8c",
-        "Gruppe": "Forklift",
-        "Geschlecht": "m",
-        "Anzahl dran": 0,
-    },
-]
-
 COLUMNS = ["Nutzer", "Name", "Klasse", "Gruppe", "Geschlecht", "Anzahl dran"]
 
 
 def lade_nutzer() -> dict[str, str]:
+  remote_daten = SUPABASE_STORE.load("users")
+  if remote_daten is not None:
+    if not isinstance(remote_daten, dict):
+      raise ValueError("Stored Supabase user data is invalid.")
+    return remote_daten
+
   if os.path.exists(USERS_FILE):
-    try:
-      with open(USERS_FILE, "r", encoding="utf-8") as f:
-        daten = json.load(f)
-      if isinstance(daten, dict) and daten:
-        return daten
-    except (json.JSONDecodeError, OSError):
-      pass
-  atomar_json_schreiben(USERS_FILE, INITIAL_USERS)
-  return INITIAL_USERS.copy()
+    with open(USERS_FILE, "r", encoding="utf-8") as f:
+      daten = json.load(f)
+    if not isinstance(daten, dict):
+      raise ValueError("Legacy user data is invalid.")
+  else:
+    daten = {}
+  SUPABASE_STORE.save("users", daten)
+  return daten
 
 
 def speichere_nutzer(nutzer_dict: dict[str, str]) -> None:
-  atomar_json_schreiben(USERS_FILE, nutzer_dict)
+  SUPABASE_STORE.save("users", nutzer_dict)
 
 
 def lade_daten() -> pd.DataFrame:
-  if os.path.exists(DATA_FILE):
-    try:
-      with open(DATA_FILE, "r", encoding="utf-8") as f:
-        raw = json.load(f)
-      df = pd.DataFrame(raw)
-    except (json.JSONDecodeError, OSError, TypeError):
-      df = pd.DataFrame(INITIAL_DATA)
+  remote_daten = SUPABASE_STORE.load("students")
+  if remote_daten is not None:
+    if not isinstance(remote_daten, list):
+      raise ValueError("Stored Supabase student data is invalid.")
+    df = pd.DataFrame(remote_daten)
+  elif os.path.exists(DATA_FILE):
+    with open(DATA_FILE, "r", encoding="utf-8") as f:
+      raw = json.load(f)
+    if not isinstance(raw, list):
+      raise ValueError("Legacy student data is invalid.")
+    df = pd.DataFrame(raw)
   else:
-    df = pd.DataFrame(INITIAL_DATA)
-    atomar_json_schreiben(DATA_FILE, df[COLUMNS].to_dict(orient="records"))
+    df = pd.DataFrame(columns=COLUMNS)
 
   if df.empty:
+    if remote_daten is None:
+      SUPABASE_STORE.save("students", [])
     return pd.DataFrame(columns=COLUMNS)
 
   if "Nutzer" not in df.columns:
@@ -347,7 +151,10 @@ def lade_daten() -> pd.DataFrame:
       df[col] = ""
     df[col] = df[col].fillna("").astype(str).str.strip()
 
-  return df[COLUMNS]
+  df = df[COLUMNS]
+  if remote_daten is None:
+    SUPABASE_STORE.save("students", df.to_dict(orient="records"))
+  return df
 
 
 def speichere_daten(df: pd.DataFrame) -> None:
@@ -358,7 +165,8 @@ def speichere_daten(df: pd.DataFrame) -> None:
       .astype(int)
       .clip(lower=0)
   )
-  atomar_json_schreiben(DATA_FILE, df_clean[COLUMNS].to_dict(orient="records"))
+  daten = df_clean[COLUMNS].to_dict(orient="records")
+  SUPABASE_STORE.save("students", daten)
 
 
 def ziehe_fair_aus_gruppe(df_all: pd.DataFrame, group_indices: list, count: int) -> list:
