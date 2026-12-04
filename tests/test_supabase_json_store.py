@@ -52,8 +52,10 @@ class SupabaseJSONStoreTests(unittest.TestCase):
     open_url.return_value = FakeResponse(b"")
     payload = [{"Name": "Mia", "Klasse": "7a"}]
 
-    self.store.save("students", payload)
+    with self.assertLogs("supabase_json_store", level="INFO") as logs:
+      self.store.save("students", payload)
 
+    self.assertIn("Supabase save succeeded for storage key students", logs.output[0])
     request = open_url.call_args.args[0]
     self.assertEqual(request.method, "POST")
     self.assertIn("on_conflict=storage_key", request.full_url)

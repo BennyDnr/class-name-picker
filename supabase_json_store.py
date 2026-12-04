@@ -1,7 +1,11 @@
 import json
+import logging
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlparse
 from urllib.request import Request, urlopen
+
+
+logger = logging.getLogger(__name__)
 
 
 class SupabaseJSONStore:
@@ -38,7 +42,12 @@ class SupabaseJSONStore:
         ).encode("utf-8"),
     )
     request.add_header("Prefer", "resolution=merge-duplicates,return=minimal")
-    self._send(request)
+    try:
+      self._send(request)
+    except RuntimeError:
+      logger.error("Supabase save failed for storage key %s", storage_key)
+      raise
+    logger.info("Supabase save succeeded for storage key %s", storage_key)
 
   def _request(self, method: str, url: str, body: bytes | None = None) -> Request:
     request = Request(url, data=body, method=method)
