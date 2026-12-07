@@ -324,24 +324,6 @@ aktueller_nutzer = st.session_state.nutzer
 df_alle = lade_daten()
 df_nutzer = df_alle[df_alle["Nutzer"] == aktueller_nutzer].copy()
 
-st.subheader("Heutige Abwesenheiten")
-st.caption(
-    "Abgewählte Personen werden bei allen Ziehungen übersprungen. "
-    "Die Auswahl gilt nur für heute und verändert die Klassenliste nicht."
-)
-abwesenheits_labels = {
-    idx: f"{row['Name']} — {row['Klasse']} / {row['Gruppe']}"
-    for idx, row in df_nutzer.iterrows()
-}
-abwesende_indices = set(
-    st.multiselect(
-        "Heute nicht dabei",
-        options=df_nutzer.index.tolist(),
-        format_func=lambda idx: abwesenheits_labels.get(idx, str(idx)),
-        key=f"abwesende_schueler_{aktueller_nutzer}_{date.today().isoformat()}",
-    )
-)
-
 top_col1, top_col2 = st.columns([4, 1])
 with top_col1:
   st.title("🎮 Schul-Tool: Mini Games & Paare")
@@ -351,6 +333,30 @@ with top_col2:
   if st.button("Logout"):
     st.session_state.nutzer = None
     st.rerun()
+
+if df_nutzer.empty:
+  wahl_klasse = None
+  abwesende_indices = set()
+else:
+  klassen = sorted(df_nutzer["Klasse"].unique().tolist())
+  wahl_klasse = st.selectbox("Klasse für Ziehungen wählen", klassen, key="ziehung_klasse")
+  df_klasse = df_nutzer[df_nutzer["Klasse"] == wahl_klasse]
+
+  abwesenheits_labels = {
+      idx: f"{row['Name']} — {row['Gruppe']}"
+      for idx, row in df_klasse.iterrows()
+  }
+  abwesende_indices = set(
+      st.multiselect(
+          "Heute nicht dabei",
+          options=df_klasse.index.tolist(),
+          format_func=lambda idx: abwesenheits_labels.get(idx, str(idx)),
+          key=(
+              f"abwesende_schueler_{aktueller_nutzer}_{wahl_klasse}_"
+              f"{date.today().isoformat()}"
+          ),
+      )
+  )
 
 tab_minigames, tab_reihenfolge, tab_paare, tab_verwaltung = st.tabs([
     "🎯 Mini Games",
@@ -365,10 +371,6 @@ with tab_minigames:
   if df_nutzer.empty:
     st.warning("Keine eigenen Klassen vorhanden. Bitte unter 'Klassen & Schüler' anlegen.")
   else:
-    klassen = sorted(df_nutzer["Klasse"].unique().tolist())
-    wahl_klasse = st.selectbox("Klasse für Mini Game wählen", klassen, key="mg_klasse")
-
-    df_klasse = df_nutzer[df_nutzer["Klasse"] == wahl_klasse]
     gruppen_in_klasse = sorted(df_klasse["Gruppe"].unique().tolist())
 
     st.info(f"Gruppen in Klasse **{wahl_klasse}**: {', '.join(gruppen_in_klasse)}")
@@ -500,14 +502,7 @@ with tab_reihenfolge:
   if df_nutzer.empty:
     st.warning("Keine eigenen Klassen vorhanden.")
   else:
-    klassen_rf = sorted(df_nutzer["Klasse"].unique().tolist())
-    wahl_klasse_rf = st.selectbox("Klasse wählen", ["Alle eigenen Klassen"] + klassen_rf, key="rf_klasse")
-
-    df_rf = (
-        df_nutzer
-        if wahl_klasse_rf == "Alle eigenen Klassen"
-        else df_nutzer[df_nutzer["Klasse"] == wahl_klasse_rf]
-    )
+    df_rf = df_klasse
 
     gruppen_rf = ["Alle Gruppen"] + sorted(df_rf["Gruppe"].unique().tolist())
     wahl_gruppe_rf = st.selectbox("Gruppe einschränken (optional)", gruppen_rf, key="rf_gruppe")
@@ -532,21 +527,13 @@ with tab_paare:
   if df_nutzer.empty:
     st.warning("Keine eigenen Klassen vorhanden.")
   else:
-    klassen_p = sorted(df_nutzer["Klasse"].unique().tolist())
-    wahl_klasse_p = st.selectbox(
-        "Klasse für Paare wählen", ["Alle eigenen Klassen"] + klassen_p, key="p_klasse"
-    )
     paar_modus = st.selectbox(
         "Paarungs-Modus",
         ["Junge mit Mädchen", "Gleiches Geschlecht", "Zufällig"],
         key="p_modus",
     )
 
-    df_p = (
-        df_nutzer
-        if wahl_klasse_p == "Alle eigenen Klassen"
-        else df_nutzer[df_nutzer["Klasse"] == wahl_klasse_p]
-    )
+    df_p = df_klasse
     df_p = df_p[~df_p.index.isin(abwesende_indices)]
 
     if st.button("Paare generieren", type="primary"):
