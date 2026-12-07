@@ -1,3 +1,4 @@
+from datetime import date
 import hashlib
 import hmac
 import json
@@ -323,6 +324,24 @@ aktueller_nutzer = st.session_state.nutzer
 df_alle = lade_daten()
 df_nutzer = df_alle[df_alle["Nutzer"] == aktueller_nutzer].copy()
 
+st.subheader("Heutige Abwesenheiten")
+st.caption(
+    "Abgewählte Personen werden bei allen Ziehungen übersprungen. "
+    "Die Auswahl gilt nur für heute und verändert die Klassenliste nicht."
+)
+abwesenheits_labels = {
+    idx: f"{row['Name']} — {row['Klasse']} / {row['Gruppe']}"
+    for idx, row in df_nutzer.iterrows()
+}
+abwesende_indices = set(
+    st.multiselect(
+        "Heute nicht dabei",
+        options=df_nutzer.index.tolist(),
+        format_func=lambda idx: abwesenheits_labels.get(idx, str(idx)),
+        key=f"abwesende_schueler_{aktueller_nutzer}_{date.today().isoformat()}",
+    )
+)
+
 top_col1, top_col2 = st.columns([4, 1])
 with top_col1:
   st.title("🎮 Schul-Tool: Mini Games & Paare")
@@ -353,6 +372,7 @@ with tab_minigames:
     gruppen_in_klasse = sorted(df_klasse["Gruppe"].unique().tolist())
 
     st.info(f"Gruppen in Klasse **{wahl_klasse}**: {', '.join(gruppen_in_klasse)}")
+    df_klasse_anwesend = df_klasse[~df_klasse.index.isin(abwesende_indices)]
     anzahl_pro_gruppe = st.number_input(
         "Anzahl Spieler pro Gruppe", min_value=1, max_value=10, value=1, key="mg_anz"
     )
@@ -371,29 +391,37 @@ with tab_minigames:
         st.caption(f"Letzte Ziehung: {letzte_ziehung['klasse']}")
 
     if ziehen_geklickt:
-      klasse_indices = df_klasse.index.tolist()
-      st.session_state.letzte_ziehung = {
-          "nutzer": aktueller_nutzer,
-          "klasse": wahl_klasse,
-          "schueler": [
-              tuple(df_alle.loc[idx, ["Name", "Gruppe", "Geschlecht"]].tolist())
-              for idx in klasse_indices
-          ],
-          "zaehler": df_alle.loc[klasse_indices, "Anzahl dran"].tolist(),
-      }
-      st.subheader("Ausgeloste Spieler:")
-      for grp in gruppen_in_klasse:
-        grp_indices = df_klasse[df_klasse["Gruppe"] == grp].index.tolist()
-        gezogene = ziehe_fair_aus_gruppe(df_alle, grp_indices, int(anzahl_pro_gruppe))
-        df_alle.loc[gezogene, "Anzahl dran"] = df_alle.loc[gezogene, "Anzahl dran"] + 1
+      if df_klasse_anwesend.empty:
+        st.warning("In dieser Klasse ist niemand für die Ziehung verfügbar.")
+      else:
+        klasse_indices = df_klasse.index.tolist()
+        st.session_state.letzte_ziehung = {
+            "nutzer": aktueller_nutzer,
+            "klasse": wahl_klasse,
+            "schueler": [
+                tuple(df_alle.loc[idx, ["Name", "Gruppe", "Geschlecht"]].tolist())
+                for idx in klasse_indices
+            ],
+            "zaehler": df_alle.loc[klasse_indices, "Anzahl dran"].tolist(),
+        }
+        st.subheader("Ausgeloste Spieler:")
+        for grp in gruppen_in_klasse:
+          grp_indices = df_klasse_anwesend[
+              df_klasse_anwesend["Gruppe"] == grp
+          ].index.tolist()
+          st.markdown(f"**Gruppe: {grp}**")
+          if not grp_indices:
+            st.info("Niemand aus dieser Gruppe ist für die Ziehung verfügbar.")
+            continue
+          gezogene = ziehe_fair_aus_gruppe(df_alle, grp_indices, int(anzahl_pro_gruppe))
+          df_alle.loc[gezogene, "Anzahl dran"] = df_alle.loc[gezogene, "Anzahl dran"] + 1
 
-        st.markdown(f"**Gruppe: {grp}**")
-        for idx in gezogene:
-          name = df_alle.loc[idx, "Name"]
-          anz = int(df_alle.loc[idx, "Anzahl dran"])
-          st.success(f"• {name} *(insgesamt {anz}× dran)*")
+          for idx in gezogene:
+            name = df_alle.loc[idx, "Name"]
+            anz = int(df_alle.loc[idx, "Anzahl dran"])
+            st.success(f"• {name} *(insgesamt {anz}× dran)*")
 
-      speichere_daten(df_alle)
+        speichere_daten(df_alle)
 
     if rueckgaengig_geklickt:
       letzte_ziehung = st.session_state.get("letzte_ziehung")
@@ -486,6 +514,7 @@ with tab_reihenfolge:
     if wahl_gruppe_rf != "Alle Gruppen":
       df_rf = df_rf[df_rf["Gruppe"] == wahl_gruppe_rf]
 
+    df_rf = df_rf[~df_rf.index.isin(abwesende_indices)]
     abwechselnd = st.checkbox("Mädchen und Jungs abwechselnd auswählen", value=False, key="rf_mw")
 
     if st.button("📋 Reihenfolge erstellen", type="primary"):
@@ -518,14 +547,18 @@ with tab_paare:
         if wahl_klasse_p == "Alle eigenen Klassen"
         else df_nutzer[df_nutzer["Klasse"] == wahl_klasse_p]
     )
+    df_p = df_p[~df_p.index.isin(abwesende_indices)]
 
     if st.button("Paare generieren", type="primary"):
-      paare, uebrig = bilde_paare(df_p, paar_modus)
-      st.subheader("Paare:")
-      for p1, p2 in paare:
-        st.markdown(f"* **{p1}** & **{p2}**")
-      for rest_name in uebrig:
-        st.markdown(f"* **{rest_name}** *(übrig / angehängt)*")
+      if df_p.empty:
+        st.warning("Niemand ist für die Paarbildung verfügbar.")
+      else:
+        paare, uebrig = bilde_paare(df_p, paar_modus)
+        st.subheader("Paare:")
+        for p1, p2 in paare:
+          st.markdown(f"* **{p1}** & **{p2}**")
+        for rest_name in uebrig:
+          st.markdown(f"* **{rest_name}** *(übrig / angehängt)*")
 
 with tab_verwaltung:
   st.header("Klassen & Schüler verwalten")
@@ -573,6 +606,8 @@ with tab_verwaltung:
             else:
               st.error("Zu wenige Spalten in der CSV-Datei.")
               st.stop()
+
+          df_imp.columns = [str(column).strip().lstrip("\ufeff").strip() for column in df_imp.columns]
 
           if all(c in df_imp.columns for c in ["Name", "Klasse", "Geschlecht"]):
             if "Gruppe" not in df_imp.columns:
